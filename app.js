@@ -13,11 +13,12 @@
   const p = S.profile || {};
   document.title = p.name || document.title;
   const hobbies = visible(S.hobbies);
+  const roles = (p.roles && p.roles.length ? p.roles : [p.role]).filter(Boolean);
   $("hero").innerHTML = `
     ${p.photo ? `<div class="avatar reveal"><img src="${esc(p.photo)}" alt="${esc(p.name)}"></div>` : ""}
     <h1 class="hero-name reveal">${esc(p.name)}</h1>
-    ${p.role ? `<p class="reveal"><span class="hero-role glass">${esc(p.role)}</span></p>` : ""}
-    <div class="hero-lines reveal">${(p.lines || []).map((l) => `<p>${esc(l)}</p>`).join("")}</div>
+    ${roles.length ? `<p class="reveal"><span class="hero-role glass" id="role"><span>${esc(roles[0])}</span></span></p>` : ""}
+    ${(p.lines || []).length ? `<div class="hero-lines reveal">${p.lines.map((l) => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
     ${hobbies.length ? `<ul class="hobbies reveal" aria-label="Hobbies">${hobbies.map((h, k) => `<li><button class="glass" style="--k:${k}" data-label="${esc(h.label)}" aria-label="${esc(h.label)}" title="${esc(h.label)}">${esc(h.emoji)}</button></li>`).join("")}</ul>` : ""}
     <nav class="socials reveal" aria-label="Social links">
       ${visible(S.socials).map((s) => `
@@ -35,6 +36,27 @@
     });
   });
 
+  /* ---------- cycling tag under the name ---------- */
+  const pill = $("role");
+  if (pill) {
+    const word = pill.firstElementChild;
+    const fit = () => { pill.style.width = word.offsetWidth + 30 + "px"; };
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    if (roles.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let at = 0;
+      setInterval(() => {
+        word.classList.add("out");
+        setTimeout(() => {
+          at = (at + 1) % roles.length;
+          word.textContent = roles[at];
+          fit();
+          word.classList.remove("out");
+        }, 380);
+      }, 2400);
+    }
+  }
+
   /* ---------- values strip ---------- */
   const words = (S.ticker || []).filter(Boolean);
   if (words.length) {
@@ -51,7 +73,7 @@
       <h2 class="block-head reveal">My businesses</h2>
       <div class="biz reveal">
         ${biz.map((b) => `
-          <a class="biz-card glass" href="${esc(b.url)}"${ext(b.url)}>
+          <${b.url ? `a href="${esc(b.url)}"${ext(b.url)}` : "div"} class="biz-card glass">
             <div class="biz-art${b.image ? "" : " plain"}">
               ${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : `<span class="biz-mark">${esc(b.mark || (b.name || "?")[0])}</span>`}
             </div>
@@ -59,9 +81,9 @@
               <span class="biz-kind">${esc(b.kind)}</span>
               <h3 class="biz-name">${esc(b.name)}</h3>
               ${b.blurb ? `<p class="biz-blurb">${esc(b.blurb)}</p>` : ""}
-              <span class="biz-cta">${esc(b.cta || "Visit")} <i>→</i></span>
+              ${b.url ? `<span class="biz-cta">${esc(b.cta || "Visit")} <i>→</i></span>` : `<span class="biz-cta soon">Coming soon</span>`}
             </div>
-          </a>`).join("")}
+          </${b.url ? "a" : "div"}>`).join("")}
       </div>
       ${biz.length > 1 ? `<div class="dots" aria-hidden="true">${biz.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}`;
     const rail = document.querySelector(".biz"), dots = [...document.querySelectorAll(".dots i")];
@@ -106,7 +128,7 @@
   }
 
   /* ---------- footer ---------- */
-  $("foot").innerHTML = `${CROSS}<p>${esc(S.footer || "")}</p><p>© ${new Date().getFullYear()} ${esc(p.name || "")}</p>`;
+  $("foot").innerHTML = `${S.footer ? `<p>${esc(S.footer)}</p>` : ""}<p>© ${new Date().getFullYear()} ${esc(p.name || "")}</p>`;
 
   /* ---------- motion: reveal on scroll, light follows your finger ---------- */
   const reveals = [...document.querySelectorAll(".reveal")];

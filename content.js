@@ -10,29 +10,32 @@
 
 window.SITE = {
 
-  /* ---------- WHO YOU ARE ---------- */
+  /* ---------- WHO YOU ARE ----------
+     roles: the tag under your name cycles through these, one at a time.
+     Add, remove or reorder freely. One role = no cycling.            */
   profile: {
     name: "Beau Maples",
-    photo: "images/beau-smile.jpg",   // black-and-white version: images/beau.jpg
-    role: "Entrepreneur",
-    lines: [
-      "Jesus & quality of life choices 🤝",
-      "I build brands for 💲",
+    photo: "images/beau-profile.jpg",
+    roles: [
+      "Entrepreneur",
+      "Operator",
+      "Christian",
+      "Family man",
+      "Born again",
+      "Brand builder",
+      "Content engineer",
+      "Photographer",
+      "Podcaster",
+      "Outdoorsman",
     ],
+    lines: [],          // optional bio lines under the tag, e.g. ["I build brands"]
   },
 
-  /* ---------- SCROLLING STRIP (your values) ---------- */
-  ticker: ["Jesus", "Family", "Quality of life", "Hard work"],
-
-  /* ---------- HOBBIES (emoji + label) ---------- */
-  hobbies: [
-    { emoji: "🦌", label: "Hunting" },
-    { emoji: "🐟", label: "Fishing" },
-    { emoji: "📸", label: "Photo" },
-    { emoji: "🏋🏼‍♂️", label: "Training" },
-    { emoji: "👕", label: "Apparel" },
-    { emoji: "🎮", label: "Gaming" },
-  ],
+  /* ---------- OPTIONAL EXTRAS (currently off) ----------
+     ticker:  scrolling strip of words, e.g. ["Jesus", "Family", "Hard work"]
+     hobbies: emoji bubbles, e.g. [{ emoji: "🦌", label: "Hunting" }]        */
+  ticker: [],
+  hobbies: [],
 
   /* ---------- SOCIAL ICONS ----------
      icon: any brand name from simpleicons.org (instagram, tiktok,
@@ -47,8 +50,17 @@ window.SITE = {
   ],
 
   /* ---------- BUSINESSES (big showcase cards) ----------
-     image is optional. Without one, the card shows `mark` (big letters). */
+     image is optional. Without one, the card shows `mark` (big letters).
+     Leave url empty and the card shows "Coming soon" instead of a button. */
   businesses: [
+    {
+      name: "Beauography",
+      kind: "Media company",
+      blurb: "Social media, content and creator programs for brands nationwide.",
+      url: "https://www.beauography.com/",
+      image: "images/beauography.jpg",
+      cta: "See the work",
+    },
     {
       name: "Discipline Over Motivation",
       kind: "Clothing brand",
@@ -58,12 +70,12 @@ window.SITE = {
       cta: "Shop the brand",
     },
     {
-      name: "Beauography",
-      kind: "Media company",
-      blurb: "Social media, content and creator programs for brands nationwide.",
-      url: "https://www.beauography.com/",
-      image: "images/beauography.jpg",
-      cta: "See the work",
+      name: "Creatorship",
+      kind: "Growth agency",
+      blurb: "Creatorship runs creator partnerships for brands from start to finish.",
+      url: "",                       // add the website here and the button appears
+      image: "images/creatorship.jpg",
+      cta: "Learn more",
     },
   ],
 
@@ -150,5 +162,5 @@ window.SITE = {
     ],
   },
 
-  footer: "Discipline over motivation.",
+  footer: "",   // optional line of text at the very bottom
 };
