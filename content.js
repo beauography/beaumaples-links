@@ -73,7 +73,7 @@ window.SITE = {
       name: "Creatorship",
       kind: "Growth agency",
       blurb: "Creatorship runs creator partnerships for brands from start to finish.",
-      url: "",                       // add the website here and the button appears
+      url: "https://creatorship.app/",
       image: "images/creatorship.jpg",
       cta: "Learn more",
     },
@@ -91,7 +91,7 @@ window.SITE = {
       text: "We have completely revolutionized the clothing industry with an all new product.",
       url: "https://discipline-over-motivation.com/",
       image: "images/mesh-pants-hero.jpg",
-      tag: "Drop",
+      tag: "Clothing Brand",
       featured: true,
     },
     {
@@ -99,28 +99,28 @@ window.SITE = {
       text: "My personal podcast capturing my story, experiences, lessons, and celebrations along the way.",
       url: "https://www.youtube.com/playlist?list=PLZGctUMZKePo",
       image: "images/name-worth-saving.png",
-      tag: "Podcast",
+      tag: "Personal Podcast",
     },
     {
       title: "DOM Podcast",
       text: "The Official Discipline Over Motivation. We talk about the brand, the mission, the wins, and the losses.",
       url: "https://www.youtube.com/@disciplineovermotivationco",
       image: "images/dom-logo.png",
-      tag: "Podcast",
+      tag: "Clothing Brand Podcast",
     },
     {
       title: "My Amazon Store",
       text: "The gear and tools I actually use to train, build my businesses, and stay disciplined.",
       url: "https://www.amazon.com/shop/beaumaples",
       image: "images/amazon.png",
-      tag: "Store",
+      tag: "Affiliate Link",
     },
     {
       title: "Nose Strips",
       text: "I saw the ads before too... I use Intake Breathing Nose Strips + Mouth Tape to enhance my quality of life.",
       url: "https://intakebreathing.superfiliate.com/BEAU",
       image: "images/nose-strips.jpg",
-      tag: "Affiliate",
+      tag: "Affiliate Link",
     },
 
     /* ---- EXAMPLES — delete `hidden: true` to switch one on ----
