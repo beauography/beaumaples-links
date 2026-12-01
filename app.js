@@ -5,29 +5,24 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const visible = (list) => (list || []).filter((x) => x && !x.hidden);
   const ext = (url) => (/^(mailto:|tel:)/.test(url) ? "" : ' target="_blank" rel="noopener"');
-  let n = 0;
-  const rv = () => `class="reveal" style="--i:${n++}"`;
 
-  const MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/></svg>';
-  const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z"/></svg>';
+  const MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
+  const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 2h3v6.5H20v3h-6.5V22h-3V11.5H4v-3h6.5z"/></svg>';
 
   /* ---------- hero ---------- */
   const p = S.profile || {};
   document.title = p.name || document.title;
+  const hobbies = visible(S.hobbies);
   $("hero").innerHTML = `
-    <div class="hero-top">
-      ${p.photo ? `<img class="hero-photo reveal" style="--i:${n++}" src="${esc(p.photo)}" alt="${esc(p.name)}">` : "<span></span>"}
-      <div ${rv()}>
-        ${p.role ? `<p class="hero-role">${esc(p.role)}</p>` : ""}
-        <h1 class="hero-name">${esc(p.name)}</h1>
-      </div>
-    </div>
-    <div class="hero-lines reveal" style="--i:${n++}">${(p.lines || []).map((l) => `<p>${esc(l)}</p>`).join("")}</div>
-    ${visible(S.hobbies).length ? `<ul class="hobbies reveal" style="--i:${n++}" aria-label="Hobbies">${visible(S.hobbies).map((h) => `<li><span class="e">${esc(h.emoji)}</span>${esc(h.label)}</li>`).join("")}</ul>` : ""}
-    <nav class="socials reveal" style="--i:${n++}" aria-label="Social links">
+    ${p.photo ? `<div class="avatar reveal"><img src="${esc(p.photo)}" alt="${esc(p.name)}"></div>` : ""}
+    <h1 class="hero-name reveal">${esc(p.name)}</h1>
+    ${p.role ? `<p class="reveal"><span class="hero-role glass">${esc(p.role)}</span></p>` : ""}
+    <div class="hero-lines reveal">${(p.lines || []).map((l) => `<p>${esc(l)}</p>`).join("")}</div>
+    ${hobbies.length ? `<ul class="hobbies reveal" aria-label="Hobbies">${hobbies.map((h, k) => `<li><button class="glass" style="--k:${k}" data-label="${esc(h.label)}" aria-label="${esc(h.label)}" title="${esc(h.label)}">${esc(h.emoji)}</button></li>`).join("")}</ul>` : ""}
+    <nav class="socials reveal" aria-label="Social links">
       ${visible(S.socials).map((s) => `
-        <a href="${esc(s.url)}"${ext(s.url)} aria-label="${esc(s.label || s.icon)}" title="${esc(s.label || s.icon)}">
-          ${s.icon === "email" ? MAIL : `<img src="https://cdn.simpleicons.org/${encodeURIComponent(s.icon)}/f1efea" alt="" data-label="${esc(s.label || s.icon)}">`}
+        <a class="glass" href="${esc(s.url)}"${ext(s.url)} aria-label="${esc(s.label || s.icon)}" title="${esc(s.label || s.icon)}">
+          ${s.icon === "email" ? MAIL : `<img src="https://cdn.simpleicons.org/${encodeURIComponent(s.icon)}/f5f5f7" alt="" data-label="${esc(s.label || s.icon)}">`}
         </a>`).join("")}
     </nav>`;
   // If an icon can't load, show the name instead.
@@ -35,12 +30,12 @@
     img.addEventListener("error", () => {
       const span = document.createElement("span");
       span.className = "fallback";
-      span.textContent = img.dataset.label.slice(0, 4);
+      span.textContent = img.dataset.label.slice(0, 2);
       img.replaceWith(span);
     });
   });
 
-  /* ---------- ticker ---------- */
+  /* ---------- values strip ---------- */
   const words = (S.ticker || []).filter(Boolean);
   if (words.length) {
     const run = Array(6).fill(words).flat().map((w) => `<span>${esc(w)}</span>`).join("");
@@ -53,19 +48,17 @@
   const biz = visible(S.businesses);
   if (biz.length) {
     $("businesses").innerHTML = `
-      <h2 class="block-head"><b>01</b> Businesses</h2>
-      <div class="biz">
+      <h2 class="block-head reveal">My businesses</h2>
+      <div class="biz reveal">
         ${biz.map((b) => `
-          <a class="biz-card reveal" style="--i:${n++}" href="${esc(b.url)}"${ext(b.url)}>
-            <div class="biz-body">
-              <span class="biz-kind">${esc(b.kind)}</span>
-              <h3 class="biz-name">${esc(b.name)}</h3>
-              ${b.blurb ? `<p class="biz-blurb">${esc(b.blurb)}</p>` : ""}
-              <span class="biz-cta">${esc(b.cta || "Visit")} <i>→</i></span>
-            </div>
-            <div class="biz-art">
+          <a class="biz-card" href="${esc(b.url)}"${ext(b.url)}>
+            <div class="biz-art${b.image ? "" : " plain"}">
               ${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : `<span class="biz-mark">${esc(b.mark || (b.name || "?")[0])}</span>`}
             </div>
+            <span class="biz-kind">${esc(b.kind)}</span>
+            <h3 class="biz-name">${esc(b.name)}</h3>
+            ${b.blurb ? `<p class="biz-blurb">${esc(b.blurb)}</p>` : ""}
+            <span class="biz-cta">${esc(b.cta || "Visit")} <i>→</i></span>
           </a>`).join("")}
       </div>`;
   } else {
@@ -86,17 +79,17 @@
   const links = visible(S.links);
   if (links.length) {
     $("links").innerHTML = `
-      <h2 class="block-head"><b>${biz.length ? "02" : "01"}</b> Links</h2>
+      <h2 class="block-head reveal">Links</h2>
       <div class="links">
         ${links.map((l) => `
-          <a class="link reveal${l.featured ? " featured" : ""}" style="--i:${n++}" href="${esc(l.url)}"${ext(l.url)}>
+          <a class="link glass reveal${l.featured ? " featured" : ""}" href="${esc(l.url)}"${ext(l.url)}>
             <div class="link-thumb">${thumb(l)}</div>
             <div class="link-body">
               ${l.tag ? `<span class="link-tag">${esc(l.tag)}</span>` : ""}
               <h3 class="link-title">${esc(l.title)}</h3>
               ${l.text ? `<p class="link-text">${esc(l.text)}</p>` : ""}
             </div>
-            <span class="link-arrow" aria-hidden="true">↗</span>
+            <span class="link-arrow" aria-hidden="true">→</span>
           </a>`).join("")}
       </div>`;
   } else {
@@ -105,6 +98,40 @@
 
   /* ---------- footer ---------- */
   $("foot").innerHTML = `${CROSS}<p>${esc(S.footer || "")}</p><p>© ${new Date().getFullYear()} ${esc(p.name || "")}</p>`;
+
+  /* ---------- motion: reveal on scroll, light follows your finger ---------- */
+  const reveals = [...document.querySelectorAll(".reveal")];
+  const show = (el, i) => {
+    el.style.setProperty("--i", i);
+    el.classList.add("in");
+    setTimeout(() => el.classList.add("done"), 1200 + i * 70);
+  };
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => { show(e.target, i); io.unobserve(e.target); });
+    }, { rootMargin: "0px 0px -6% 0px" });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach(show);
+  }
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target.closest && e.target.closest(".link");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", e.clientX - r.left + "px");
+    card.style.setProperty("--my", e.clientY - r.top + "px");
+  }, { passive: true });
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  const toast = (msg) => {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+  };
+  document.querySelectorAll(".hobbies button").forEach((b) => b.addEventListener("click", () => toast(b.textContent + "  " + b.dataset.label)));
 
   /* ---------- verse pop-up ---------- */
   const V = S.verse || {};
@@ -116,9 +143,13 @@
     let i = Math.floor(Math.random() * verses.length);
     if (verses.length > 1 && i === last) i = (i + 1) % verses.length;
     last = i;
+    const text = $("verseText");
     $("verseHeading").textContent = V.heading || "";
-    $("verseText").textContent = "“" + verses[i].text + "”";
+    text.textContent = "“" + verses[i].text + "”";
     $("verseRef").textContent = verses[i].ref || "";
+    text.classList.remove("swap");
+    void text.offsetWidth;
+    text.classList.add("swap");
     if (!dlg.open) dlg.showModal();
   };
   const seen = () => { try { return sessionStorage.getItem("verseSeen") === "1"; } catch (e) { return false; } };
@@ -136,12 +167,6 @@
   }
 
   /* ---------- share ---------- */
-  const toast = (msg) => {
-    const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 1800);
-  };
   $("shareBtn").addEventListener("click", async () => {
     const data = { title: p.name || document.title, url: location.href };
     try {
