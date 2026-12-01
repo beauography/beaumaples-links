@@ -1,0 +1,154 @@
+/* ============================================================
+   BEAUMAPLES.COM — EVERYTHING YOU EDIT LIVES IN THIS FILE.
+
+   Add a link    → copy one { ... } block, paste it, change the text.
+   Remove a link → delete its { ... } block (or add  hidden: true ).
+   Reorder       → move the block up or down.
+
+   Keep the commas between blocks. Images go in the /images folder.
+   ============================================================ */
+
+window.SITE = {
+
+  /* ---------- WHO YOU ARE ---------- */
+  profile: {
+    name: "Beau Maples",
+    photo: "images/beau.jpg",
+    role: "Entrepreneur",
+    lines: [
+      "Jesus & quality of life choices 🤝",
+      "I build brands for 💲",
+    ],
+  },
+
+  /* ---------- SCROLLING STRIP (your values) ---------- */
+  ticker: ["Jesus", "Family", "Quality of life", "Hard work"],
+
+  /* ---------- HOBBIES (emoji + label) ---------- */
+  hobbies: [
+    { emoji: "🦌", label: "Hunting" },
+    { emoji: "🐟", label: "Fishing" },
+    { emoji: "📸", label: "Photo" },
+    { emoji: "🏋🏼‍♂️", label: "Training" },
+    { emoji: "👕", label: "Apparel" },
+    { emoji: "🎮", label: "Gaming" },
+  ],
+
+  /* ---------- SOCIAL ICONS ----------
+     icon: any brand name from simpleicons.org (instagram, tiktok,
+     youtube, discord, x, facebook, spotify, linkedin, twitch ...)
+     or "email".                                                  */
+  socials: [
+    { icon: "instagram", label: "Instagram", url: "https://instagram.com/ibeaumaples" },
+    { icon: "tiktok",    label: "TikTok",    url: "https://tiktok.com/@beaumaples" },
+    { icon: "youtube",   label: "YouTube",   url: "https://youtube.com/beaumaples" },
+    { icon: "discord",   label: "Discord",   url: "https://discord.gg/disciplineovermotivation" },
+    { icon: "email",     label: "Email",     url: "mailto:realbeaumaples@gmail.com" },
+  ],
+
+  /* ---------- BUSINESSES (big showcase cards) ----------
+     image is optional. Without one, the card shows `mark` (big letters). */
+  businesses: [
+    {
+      name: "Discipline Over Motivation",
+      kind: "Clothing brand",
+      blurb: "Apparel for people who show up whether they feel like it or not.",
+      url: "https://discipline-over-motivation.com/",
+      image: "images/dom-logo.png",
+      cta: "Shop the brand",
+    },
+    {
+      name: "Beauography",
+      kind: "Media company",
+      blurb: "Photo, video and brand building for businesses that want to look the part.",
+      url: "https://www.beauography.com/",
+      mark: "B",
+      cta: "See the work",
+    },
+  ],
+
+  /* ---------- LINKS ----------
+     tag:   small label — Drop, Podcast, Affiliate, Store, Event, Video ... anything.
+     image: thumbnail (optional).
+     date:  for events, e.g. "2027-03-14" — shows a date block instead of a thumbnail.
+     video: a YouTube video ID — uses the video's own thumbnail with a play button.
+     featured: true — makes the card large with a highlight border.               */
+  links: [
+    {
+      title: "Latest Mesh Pants Drop",
+      text: "We have completely revolutionized the clothing industry with an all new product.",
+      url: "https://discipline-over-motivation.com/",
+      image: "images/mesh-pants.png",
+      tag: "Drop",
+      featured: true,
+    },
+    {
+      title: "A Name Worth Saving",
+      text: "My personal podcast capturing my story, experiences, lessons, and celebrations along the way.",
+      url: "https://www.youtube.com/playlist?list=PLZGctUMZKePo",
+      image: "images/name-worth-saving.png",
+      tag: "Podcast",
+    },
+    {
+      title: "DOM Podcast",
+      text: "The Official Discipline Over Motivation. We talk about the brand, the mission, the wins, and the losses.",
+      url: "https://www.youtube.com/@disciplineovermotivationco",
+      image: "images/dom-logo.png",
+      tag: "Podcast",
+    },
+    {
+      title: "My Amazon Store",
+      text: "The gear and tools I actually use to train, build my businesses, and stay disciplined.",
+      url: "https://www.amazon.com/shop/beaumaples",
+      image: "images/amazon.png",
+      tag: "Store",
+    },
+    {
+      title: "Nose Strips",
+      text: "I saw the ads before too... I use Intake Breathing Nose Strips + Mouth Tape to enhance my quality of life.",
+      url: "https://intakebreathing.superfiliate.com/BEAU",
+      image: "images/nose-strips.jpg",
+      tag: "Affiliate",
+    },
+
+    /* ---- EXAMPLES — delete `hidden: true` to switch one on ----
+    {
+      title: "Pop-up Shop — Downtown",
+      text: "Come hang, try on the new drop.",
+      url: "https://example.com/tickets",
+      date: "2027-03-14",
+      tag: "Event",
+    },
+    {
+      title: "Watch: How I Built DOM",
+      text: "The full story in 12 minutes.",
+      url: "https://www.youtube.com/watch?v=VIDEO_ID",
+      video: "VIDEO_ID",
+      tag: "Video",
+    },
+    */
+  ],
+
+  /* ---------- "DOSE OF JESUS" POP-UP ----------
+     Shows once per visit after `delaySeconds`. The cross in the top
+     corner reopens it with a new verse. Add as many verses as you like
+     (these are King James; swap in whichever translation you prefer).  */
+  verse: {
+    enabled: true,
+    delaySeconds: 3,
+    heading: "Here's a dose of Jesus:",
+    verses: [
+      { text: "I can do all things through Christ which strengtheneth me.", ref: "Philippians 4:13" },
+      { text: "Commit thy works unto the LORD, and thy thoughts shall be established.", ref: "Proverbs 16:3" },
+      { text: "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.", ref: "Matthew 6:33" },
+      { text: "Iron sharpeneth iron; so a man sharpeneth the countenance of his friend.", ref: "Proverbs 27:17" },
+      { text: "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.", ref: "2 Timothy 1:7" },
+      { text: "And let us not be weary in well doing: for in due season we shall reap, if we faint not.", ref: "Galatians 6:9" },
+      { text: "As for me and my house, we will serve the LORD.", ref: "Joshua 24:15" },
+      { text: "The soul of the sluggard desireth, and hath nothing: but the soul of the diligent shall be made fat.", ref: "Proverbs 13:4" },
+      { text: "I am come that they might have life, and that they might have it more abundantly.", ref: "John 10:10" },
+    ],
+  },
+
+  footer: "Discipline over motivation.",
+};

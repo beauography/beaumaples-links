@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beau Maples</title>
+<meta name="description" content="Entrepreneur. Jesus, family, quality of life and hard work. Businesses, podcasts and links from Beau Maples.">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:title" content="Beau Maples">
+<meta property="og:description" content="Entrepreneur. Jesus, family, quality of life and hard work.">
+<meta property="og:image" content="https://beaumaples.com/images/beau.jpg">
+<meta property="og:url" content="https://beaumaples.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="images/beau.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="bar">
+    <button class="icon-btn" id="crossBtn" aria-label="Show a Bible verse">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z"/></svg>
+    </button>
+    <span class="bar-domain">beaumaples.com</span>
+    <button class="icon-btn" id="shareBtn" aria-label="Share this page">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="hero"></section>
+    <div class="ticker" id="ticker" aria-hidden="true"></div>
+    <section class="block" id="businesses"></section>
+    <section class="block" id="links"></section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<dialog class="verse" id="verse" aria-labelledby="verseHeading">
+  <button class="verse-close" id="verseClose" aria-label="Close">&times;</button>
+  <svg class="verse-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z"/></svg>
+  <p class="verse-heading" id="verseHeading"></p>
+  <blockquote class="verse-text" id="verseText"></blockquote>
+  <p class="verse-ref" id="verseRef"></p>
+  <div class="verse-actions">
+    <button class="btn ghost" id="verseNext">Another one</button>
+    <button class="btn" id="verseAmen">Amen</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
