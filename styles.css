@@ -197,8 +197,12 @@ img { display: block; max-width: 100%; }
 }
 .link:hover .link-arrow { background: #fff; color: #000; transform: rotate(-45deg); }
 
-.link.featured { border-color: rgba(255,255,255,.3); background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.05)); box-shadow: 0 10px 40px -12px rgba(255,255,255,.18); }
-.link.featured .link-thumb { flex-basis: 76px; height: 76px; }
+.link.featured { flex-direction: column; align-items: stretch; gap: 0; padding: 8px; border-radius: 30px; border-color: rgba(255,255,255,.26); background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05)); box-shadow: 0 14px 44px -14px rgba(255,255,255,.2); }
+.link.featured .link-thumb { flex: none; height: auto; aspect-ratio: 3 / 2; border-radius: 23px; }
+.link.featured .link-body { padding: 14px 54px 10px 10px; }
+.link.featured .link-title { font-size: 20px; font-weight: 700; letter-spacing: -.028em; margin-top: 2px; }
+.link.featured .link-text { font-size: 14px; }
+.link.featured .link-arrow { position: absolute; right: 18px; bottom: 22px; width: 34px; height: 34px; background: #fff; color: #000; }
 .link.featured .link-tag { color: #fff; }
 .link.featured .link-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255,255,255,.7); animation: pulse 2s ease-out infinite; }
 @keyframes pulse { to { box-shadow: 0 0 0 9px rgba(255,255,255,0); } }

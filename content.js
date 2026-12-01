@@ -54,15 +54,15 @@ window.SITE = {
       kind: "Clothing brand",
       blurb: "Apparel for people who show up whether they feel like it or not.",
       url: "https://discipline-over-motivation.com/",
-      image: "images/dom-logo.png",
+      image: "images/dom-collection.jpg",
       cta: "Shop the brand",
     },
     {
       name: "Beauography",
       kind: "Media company",
-      blurb: "Photo, video and brand building for businesses that want to look the part.",
+      blurb: "Social media, content and creator programs for brands nationwide.",
       url: "https://www.beauography.com/",
-      mark: "B",
+      image: "images/beauography.jpg",
       cta: "See the work",
     },
   ],
@@ -72,13 +72,13 @@ window.SITE = {
      image: thumbnail (optional).
      date:  for events, e.g. "2027-03-14" — shows a date block instead of a thumbnail.
      video: a YouTube video ID — uses the video's own thumbnail with a play button.
-     featured: true — makes the card large with a highlight border.               */
+     featured: true — makes the card large, with the photo across the top.                */
   links: [
     {
       title: "Latest Mesh Pants Drop",
       text: "We have completely revolutionized the clothing industry with an all new product.",
       url: "https://discipline-over-motivation.com/",
-      image: "images/mesh-pants.png",
+      image: "images/mesh-pants-hero.jpg",
       tag: "Drop",
       featured: true,
     },
