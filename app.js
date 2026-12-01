@@ -51,16 +51,25 @@
       <h2 class="block-head reveal">My businesses</h2>
       <div class="biz reveal">
         ${biz.map((b) => `
-          <a class="biz-card" href="${esc(b.url)}"${ext(b.url)}>
+          <a class="biz-card glass" href="${esc(b.url)}"${ext(b.url)}>
             <div class="biz-art${b.image ? "" : " plain"}">
               ${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : `<span class="biz-mark">${esc(b.mark || (b.name || "?")[0])}</span>`}
             </div>
-            <span class="biz-kind">${esc(b.kind)}</span>
-            <h3 class="biz-name">${esc(b.name)}</h3>
-            ${b.blurb ? `<p class="biz-blurb">${esc(b.blurb)}</p>` : ""}
-            <span class="biz-cta">${esc(b.cta || "Visit")} <i>→</i></span>
+            <div class="biz-body">
+              <span class="biz-kind">${esc(b.kind)}</span>
+              <h3 class="biz-name">${esc(b.name)}</h3>
+              ${b.blurb ? `<p class="biz-blurb">${esc(b.blurb)}</p>` : ""}
+              <span class="biz-cta">${esc(b.cta || "Visit")} <i>→</i></span>
+            </div>
           </a>`).join("")}
-      </div>`;
+      </div>
+      ${biz.length > 1 ? `<div class="dots" aria-hidden="true">${biz.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}`;
+    const rail = document.querySelector(".biz"), dots = [...document.querySelectorAll(".dots i")];
+    if (dots.length) rail.addEventListener("scroll", () => {
+      const step = rail.firstElementChild.offsetWidth + 12;
+      const at = Math.min(dots.length - 1, Math.round(rail.scrollLeft / step));
+      dots.forEach((d, i) => d.classList.toggle("on", i === at));
+    }, { passive: true });
   } else {
     $("businesses").remove();
   }
