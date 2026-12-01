@@ -13,7 +13,7 @@ window.SITE = {
   /* ---------- WHO YOU ARE ---------- */
   profile: {
     name: "Beau Maples",
-    photo: "images/beau.jpg",
+    photo: "images/beau-smile.jpg",   // black-and-white version: images/beau.jpg
     role: "Entrepreneur",
     lines: [
       "Jesus & quality of life choices 🤝",
