@@ -99,7 +99,7 @@ window.SITE = {
         "images/mesh-pants-2.jpg",
         "images/mesh-pants-6.jpg",
         "images/mesh-pants-3.jpg?v=15",
-        "images/mesh-pants-4.jpg?v=15",
+        "images/mesh-pants-4.jpg?v=16",
       ],
       flashSeconds: 3,
       tag: "Clothing Brand",
