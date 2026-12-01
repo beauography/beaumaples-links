@@ -160,6 +160,30 @@
         acc = 0; locked = true; setTimeout(() => (locked = false), 1100);
       }
     }, { passive: false });
+
+    // revolves on its own; pauses while you touch, hover or tab through it, then picks back up
+    const every = (S.carouselSeconds == null ? 5 : S.carouselSeconds) * 1000;
+    if (every > 0 && cards.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let lastMove = Date.now(), lastUser = 0, hovering = false, inView = true;
+      const touched = () => { lastUser = Date.now(); };
+      ["pointerdown", "pointermove", "wheel", "click", "focusin"].forEach((t) => rail.addEventListener(t, (e) => {
+        if (t === "pointermove" && e.pointerType === "mouse" && !down) return;
+        touched();
+      }, { passive: true }));
+      dots.forEach((d) => d.addEventListener("click", touched));
+      rail.addEventListener("mouseenter", () => (hovering = true));
+      rail.addEventListener("mouseleave", () => (hovering = false));
+      if ("IntersectionObserver" in window) new IntersectionObserver((en) => { inView = en[0].isIntersecting; }, { threshold: 0.4 }).observe(rail);
+      let seenAt = at;
+      setInterval(() => {
+        const now = Date.now();
+        if (seenAt !== at) { seenAt = at; lastMove = now; }
+        if (document.hidden || !inView || hovering || down) return;
+        if (now - lastUser < 7000 || now - lastMove < every) return;
+        go((at + 1) % cards.length);
+        seenAt = at; lastMove = now;
+      }, 400);
+    }
   } else {
     $("businesses").remove();
   }

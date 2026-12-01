@@ -49,6 +49,9 @@ window.SITE = {
     { icon: "email",     label: "Email",     url: "mailto:realbeaumaples@gmail.com" },
   ],
 
+  /* Seconds between automatic slides of the business cards (0 = never auto-slide). */
+  carouselSeconds: 5,
+
   /* ---------- BUSINESSES (big showcase cards) ----------
      image is optional. Without one, the card shows `mark` (big letters).
      Leave url empty and the card shows "Coming soon" instead of a button. */
