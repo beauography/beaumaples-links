@@ -71,7 +71,7 @@
   if (biz.length) {
     $("businesses").innerHTML = `
       <h2 class="block-head reveal">My businesses</h2>
-      <div class="biz reveal">
+      <div class="biz reveal"><div class="biz-track">
         ${biz.map((b) => `
           <${b.url ? `a href="${esc(b.url)}"${ext(b.url)}` : "div"} class="biz-card glass">
             <div class="biz-art${b.image ? "" : " plain"}">
@@ -84,14 +84,82 @@
               ${b.url ? `<span class="biz-cta">${esc(b.cta || "Visit")} <i>→</i></span>` : `<span class="biz-cta soon">Coming soon</span>`}
             </div>
           </${b.url ? "a" : "div"}>`).join("")}
-      </div>
+      </div></div>
       ${biz.length > 1 ? `<div class="dots" aria-hidden="true">${biz.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}`;
-    const rail = document.querySelector(".biz"), dots = [...document.querySelectorAll(".dots i")];
-    if (dots.length) rail.addEventListener("scroll", () => {
-      const step = rail.firstElementChild.offsetWidth + 12;
-      const at = Math.min(dots.length - 1, Math.round(rail.scrollLeft / step));
-      dots.forEach((d, i) => d.classList.toggle("on", i === at));
-    }, { passive: true });
+
+    /* Carousel: one card in focus, the others soft and blurred; slides with weight. */
+    const rail = document.querySelector(".biz"), track = rail.firstElementChild;
+    const cards = [...track.children], dots = [...document.querySelectorAll(".dots i")];
+    let at = 0, restX = 0;
+    const place = (px, instant) => {
+      track.style.transition = instant ? "none" : "";
+      track.style.transform = `translate3d(${px}px,0,0)`;
+    };
+    const go = (i, instant) => {
+      at = Math.max(0, Math.min(cards.length - 1, i));
+      restX = rail.clientWidth / 2 - (cards[at].offsetLeft + cards[at].offsetWidth / 2);
+      place(restX, instant);
+      cards.forEach((c, k) => c.classList.toggle("on", k === at));
+      dots.forEach((d, k) => d.classList.toggle("on", k === at));
+    };
+    go(0, true);
+    addEventListener("resize", () => go(at, true));
+    cards.forEach((c) => { c.draggable = false; c.querySelectorAll("img").forEach((im) => (im.draggable = false)); });
+
+    // drag / swipe
+    let down = null, dragging = false, justDragged = false;
+    rail.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      down = { x: e.clientX, y: e.clientY, id: e.pointerId }; dragging = false;
+    });
+    rail.addEventListener("pointermove", (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!dragging) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        dragging = true; rail.classList.add("dragging");
+        try { rail.setPointerCapture(down.id); } catch (err) {}
+      }
+      const atEdge = (at === 0 && dx > 0) || (at === cards.length - 1 && dx < 0);
+      place(restX + dx * (atEdge ? 0.25 : 0.75), true);
+    });
+    const release = (e) => {
+      if (!down) return;
+      const dx = e.clientX - down.x;
+      if (dragging) {
+        justDragged = true; setTimeout(() => (justDragged = false), 60);
+        rail.classList.remove("dragging");
+        go(Math.abs(dx) > 45 ? at + (dx < 0 ? 1 : -1) : at);
+      }
+      down = null; dragging = false;
+    };
+    rail.addEventListener("pointerup", release);
+    rail.addEventListener("pointercancel", release);
+
+    // tap a side card to bring it forward; only the card in focus opens its link
+    rail.addEventListener("click", (e) => {
+      const i = cards.indexOf(e.target.closest(".biz-card"));
+      if (justDragged) { e.preventDefault(); return; }
+      if (i > -1 && i !== at) { e.preventDefault(); go(i); }
+    }, true);
+    rail.addEventListener("focusin", (e) => {
+      const i = cards.indexOf(e.target.closest(".biz-card"));
+      if (i > -1 && i !== at) go(i);
+    });
+    dots.forEach((d, k) => d.addEventListener("click", () => go(k)));
+
+    // trackpad / horizontal wheel: one card per gesture
+    let acc = 0, locked = false;
+    rail.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (locked) return;
+      acc += e.deltaX;
+      if (Math.abs(acc) > 60) {
+        go(at + (acc > 0 ? 1 : -1));
+        acc = 0; locked = true; setTimeout(() => (locked = false), 1100);
+      }
+    }, { passive: false });
   } else {
     $("businesses").remove();
   }
