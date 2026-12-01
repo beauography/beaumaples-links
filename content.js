@@ -15,7 +15,7 @@ window.SITE = {
      Add, remove or reorder freely. One role = no cycling.            */
   profile: {
     name: "Beau Maples",
-    photo: "images/beau-profile.jpg",
+    photo: "images/beau-profile.jpg?v=17",
     roles: [
       "Entrepreneur",
       "Operator",
