@@ -98,7 +98,7 @@ window.SITE = {
       title: "A Name Worth Saving",
       text: "My personal podcast capturing my story, experiences, lessons, and celebrations along the way.",
       url: "https://www.youtube.com/playlist?list=PLZGctUMZKePo",
-      image: "images/name-worth-saving.png",
+      image: "images/name-worth-saving.jpg",
       tag: "Personal Podcast",
     },
     {
