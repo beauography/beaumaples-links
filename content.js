@@ -90,7 +90,7 @@ window.SITE = {
       title: "Latest Mesh Pants Drop",
       text: "We have completely revolutionized the clothing industry with an all new product.",
       url: "https://discipline-over-motivation.com/",
-      image: "images/mesh-pants-hero.jpg",
+      image: "images/mesh-pants-hero.jpg?v=9",
       tag: "Clothing Brand",
       featured: true,
     },
