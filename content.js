@@ -84,7 +84,7 @@ window.SITE = {
 
   /* ---------- LINKS ----------
      tag:   small label — Drop, Podcast, Affiliate, Store, Event, Video ... anything.
-     image: thumbnail (optional).
+     image: thumbnail (optional). Or images: [..] + flashSeconds to rotate several photos.
      date:  for events, e.g. "2027-03-14" — shows a date block instead of a thumbnail.
      video: a YouTube video ID — uses the video's own thumbnail with a play button.
      featured: true — makes the card large, with the photo across the top.                */
@@ -93,7 +93,14 @@ window.SITE = {
       title: "Latest Mesh Pants Drop",
       text: "We have completely revolutionized the clothing industry with an all new product.",
       url: "https://discipline-over-motivation.com/",
-      image: "images/mesh-pants-hero.jpg?v=9",
+      images: [                       // rotates through these; add or remove photos freely
+        "images/mesh-pants-hero.jpg?v=9",
+        "images/mesh-pants-5.jpg",
+        "images/mesh-pants-2.jpg",
+        "images/mesh-pants-3.jpg",
+        "images/mesh-pants-4.jpg",
+      ],
+      flashSeconds: 3,
       tag: "Clothing Brand",
       featured: true,
     },

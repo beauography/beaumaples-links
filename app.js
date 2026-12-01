@@ -196,6 +196,8 @@
       if (m) return `<div class="link-date"><span class="m">${MONTHS[+m[2] - 1] || ""}</span><span class="d">${+m[3]}</span></div>`;
     }
     if (l.video) return `<img src="https://i.ytimg.com/vi/${encodeURIComponent(l.video)}/hqdefault.jpg" alt="" loading="lazy"><span class="play"></span>`;
+    if (l.images && l.images.length > 1) return `<div class="slides" data-every="${+l.flashSeconds || 3}">${l.images.map((src, i) => `<img class="slide${i ? "" : " show"}" src="${esc(src)}" alt="">`).join("")}</div>`;
+    if (l.images && l.images.length) return `<img src="${esc(l.images[0])}" alt="" loading="lazy">`;
     if (l.image) return `<img src="${esc(l.image)}" alt="" loading="lazy">`;
     return `<div class="link-nothumb">${esc((l.title || "•")[0])}</div>`;
   };
@@ -218,6 +220,21 @@
   } else {
     $("links").remove();
   }
+
+  /* ---------- rotating photos inside a link card ---------- */
+  document.querySelectorAll(".slides").forEach((box) => {
+    const shots = [...box.children];
+    let n = 0;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setInterval(() => {
+      if (document.hidden) return;
+      const next = shots[(n + 1) % shots.length];
+      if (!next.complete || !next.naturalWidth) return;   // wait until the next photo has loaded
+      shots[n].classList.remove("show");
+      n = (n + 1) % shots.length;
+      next.classList.add("show");
+    }, (+box.dataset.every || 3) * 1000);
+  });
 
   /* ---------- footer ---------- */
   $("foot").innerHTML = `${S.footer ? `<p>${esc(S.footer)}</p>` : ""}<p>© ${new Date().getFullYear()} ${esc(p.name || "")}</p>`;
