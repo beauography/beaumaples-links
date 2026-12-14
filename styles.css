@@ -1,9 +1,11 @@
 /* Look & feel. To re-skin the whole page, change the variables below. */
+@font-face { font-family: "Manrope"; src: url("fonts/manrope.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 :root {
   --bg: #070708;
   --text: #f5f5f7;
   --muted: rgba(245, 245, 247, .62);
-  --faint: rgba(245, 245, 247, .38);
+  --faint: rgba(245, 245, 247, .56);
   --glass: rgba(255, 255, 255, .06);
   --glass-hi: rgba(255, 255, 255, .1);
   --hair: rgba(255, 255, 255, .1);
@@ -178,8 +180,9 @@ img { display: block; max-width: 100%; }
 .biz-cta i { font-style: normal; transition: transform .35s var(--spring); }
 .biz-card:hover .biz-cta i { transform: translateX(4px); }
 .dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
-.dots i { cursor: pointer; width: 6px; height: 6px; border-radius: 99px; background: var(--faint); transition: width .4s var(--spring), background .3s; }
-.dots i.on { width: 20px; background: #fff; }
+.dots button { cursor: pointer; padding: 0; width: 6px; height: 6px; border-radius: 99px; background: var(--faint); position: relative; transition: width .4s var(--spring), background .3s; }
+.dots button.on { width: 20px; background: #fff; }
+.dots button::after { content: ""; position: absolute; inset: -12px -4px; }
 
 /* ---------- links ---------- */
 .links { display: grid; gap: 14px; }
@@ -231,7 +234,22 @@ img { display: block; max-width: 100%; }
 /* ---------- footer ---------- */
 .foot { margin-top: 48px; text-align: center; color: var(--faint); font-size: 12.5px; }
 .foot svg { width: 14px; height: 14px; fill: var(--muted); margin: 0 auto 10px; display: block; }
-.foot p + p { margin-top: 3px; }
+.foot p + p { margin-top: 8px; }
+.foot .fine { max-width: 34em; margin-left: auto; margin-right: auto; font-size: 11.5px; line-height: 1.5; }
+.foot a { text-decoration: underline; text-underline-offset: 2px; }
+.foot a:hover { color: var(--text); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#static { display: none; }
+
+/* ---------- plain pages (privacy, 404) ---------- */
+.doc { max-width: 620px; margin: 0 auto; padding: 40px 22px 60px; }
+.doc h1 { font-size: 32px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+.doc h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; margin-top: 30px; }
+.doc p, .doc li { color: var(--muted); margin-top: 10px; font-size: 15.5px; line-height: 1.6; }
+.doc ul { padding-left: 20px; }
+.doc a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.doc .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 26px; padding: 8px 14px; border-radius: 99px; text-decoration: none; font-size: 14px; font-weight: 600; }
+.doc .lede { font-size: 17px; color: var(--text); }
 
 /* ---------- verse sheet ---------- */
 .verse {

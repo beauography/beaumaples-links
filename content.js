@@ -15,7 +15,7 @@ window.SITE = {
      Add, remove or reorder freely. One role = no cycling.            */
   profile: {
     name: "Beau Maples",
-    photo: "images/beau-profile.jpg?v=17",
+    photo: "images/beau-profile-400.jpg",
     roles: [
       "Entrepreneur",
       "Operator",
@@ -40,7 +40,8 @@ window.SITE = {
   /* ---------- SOCIAL ICONS ----------
      icon: any brand name from simpleicons.org (instagram, tiktok,
      youtube, discord, x, facebook, spotify, linkedin, twitch ...)
-     or "email".                                                  */
+     or "email". Icons in the /icons folder load from this site;
+     any other name is fetched from simpleicons.org.              */
   socials: [
     { icon: "instagram", label: "Instagram", url: "https://instagram.com/ibeaumaples" },
     { icon: "tiktok",    label: "TikTok",    url: "https://tiktok.com/@beaumaples" },
@@ -116,14 +117,14 @@ window.SITE = {
       title: "DOM Podcast",
       text: "The Official Discipline Over Motivation. We talk about the brand, the mission, the wins, and the losses.",
       url: "https://www.youtube.com/@disciplineovermotivationco",
-      image: "images/dom-logo.png",
+      image: "images/dom-logo.jpg",
       tag: "Clothing Brand Podcast",
     },
     {
       title: "My Amazon Store",
       text: "The gear and tools I actually use to train, build my businesses, and stay disciplined.",
       url: "https://www.amazon.com/shop/beaumaples",
-      image: "images/amazon.png",
+      image: "images/amazon.jpg",
       tag: "Affiliate Link",
     },
     {
@@ -174,4 +175,8 @@ window.SITE = {
   },
 
   footer: "",   // optional line of text at the very bottom
+
+  /* Shown in small print at the bottom. Keep this while the page has affiliate links
+     (the FTC requires a disclosure, and Amazon requires that exact sentence).        */
+  disclosure: "Some links on this page are affiliate links, so I may earn a commission if you buy through them. As an Amazon Associate I earn from qualifying purchases.",
 };

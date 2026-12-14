@@ -11,24 +11,28 @@
 
   /* ---------- hero ---------- */
   const p = S.profile || {};
-  document.title = p.name || document.title;
   const hobbies = visible(S.hobbies);
   const roles = (p.roles && p.roles.length ? p.roles : [p.role]).filter(Boolean);
   $("hero").innerHTML = `
-    ${p.photo ? `<div class="avatar reveal"><img src="${esc(p.photo)}" alt="${esc(p.name)}"></div>` : ""}
+    ${p.photo ? `<div class="avatar reveal"><img src="${esc(p.photo)}" alt="${esc(p.name)}" width="112" height="112"></div>` : ""}
     <h1 class="hero-name reveal">${esc(p.name)}</h1>
-    ${roles.length ? `<p class="reveal"><span class="hero-role glass" id="role"><span>${esc(roles[0])}</span></span></p>` : ""}
+    ${roles.length ? `<p class="reveal"><span class="sr-only">${esc(roles.join(", "))}</span><span class="hero-role glass" id="role" aria-hidden="true"><span>${esc(roles[0])}</span></span></p>` : ""}
     ${(p.lines || []).length ? `<div class="hero-lines reveal">${p.lines.map((l) => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
     ${hobbies.length ? `<ul class="hobbies reveal" aria-label="Hobbies">${hobbies.map((h, k) => `<li><button class="glass" style="--k:${k}" data-label="${esc(h.label)}" aria-label="${esc(h.label)}" title="${esc(h.label)}">${esc(h.emoji)}</button></li>`).join("")}</ul>` : ""}
     <nav class="socials reveal" aria-label="Social links">
       ${visible(S.socials).map((s) => `
         <a class="glass" href="${esc(s.url)}"${ext(s.url)} aria-label="${esc(s.label || s.icon)}" title="${esc(s.label || s.icon)}">
-          ${s.icon === "email" ? MAIL : `<img src="https://cdn.simpleicons.org/${encodeURIComponent(s.icon)}/f5f5f7" alt="" data-label="${esc(s.label || s.icon)}">`}
+          ${s.icon === "email" ? MAIL : `<img src="icons/${encodeURIComponent(s.icon)}.svg" alt="" width="20" height="20" data-icon="${esc(s.icon)}" data-label="${esc(s.label || s.icon)}">`}
         </a>`).join("")}
     </nav>`;
-  // If an icon can't load, show the name instead.
+  // Icons load from /icons; a name that isn't there falls back to simpleicons.org, then to text.
   document.querySelectorAll(".socials img").forEach((img) => {
     img.addEventListener("error", () => {
+      if (!img.dataset.tried) {
+        img.dataset.tried = "1";
+        img.src = "https://cdn.simpleicons.org/" + encodeURIComponent(img.dataset.icon) + "/f5f5f7";
+        return;
+      }
       const span = document.createElement("span");
       span.className = "fallback";
       span.textContent = img.dataset.label.slice(0, 2);
@@ -85,11 +89,11 @@
             </div>
           </${b.url ? "a" : "div"}>`).join("")}
       </div></div>
-      ${biz.length > 1 ? `<div class="dots" aria-hidden="true">${biz.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}`;
+      ${biz.length > 1 ? `<div class="dots">${biz.map((b, i) => `<button type="button" aria-label="Show ${esc(b.name)}"${i ? "" : ' class="on"'}></button>`).join("")}</div>` : ""}`;
 
     /* Carousel: one card in focus, the others soft and blurred; slides with weight. */
     const rail = document.querySelector(".biz"), track = rail.firstElementChild;
-    const cards = [...track.children], dots = [...document.querySelectorAll(".dots i")];
+    const cards = [...track.children], dots = [...document.querySelectorAll(".dots button")];
     let at = 0, restX = 0;
     const place = (px, instant) => {
       track.style.transition = instant ? "none" : "";
@@ -178,7 +182,7 @@
       setInterval(() => {
         const now = Date.now();
         if (seenAt !== at) { seenAt = at; lastMove = now; }
-        if (document.hidden || !inView || hovering || down) return;
+        if (document.hidden || !inView || hovering || down || rail.contains(document.activeElement)) return;
         if (now - lastUser < 7000 || now - lastMove < every) return;
         go((at + 1) % cards.length);
         seenAt = at; lastMove = now;
@@ -196,7 +200,7 @@
       if (m) return `<div class="link-date"><span class="m">${MONTHS[+m[2] - 1] || ""}</span><span class="d">${+m[3]}</span></div>`;
     }
     if (l.video) return `<img src="https://i.ytimg.com/vi/${encodeURIComponent(l.video)}/hqdefault.jpg" alt="" loading="lazy"><span class="play"></span>`;
-    if (l.images && l.images.length > 1) return `<div class="slides" data-every="${+l.flashSeconds || 3}">${l.images.map((src, i) => `<img class="slide${i ? "" : " show"}" src="${esc(src)}" alt="">`).join("")}</div>`;
+    if (l.images && l.images.length > 1) return `<div class="slides" data-every="${+l.flashSeconds || 3}">${l.images.map((src, i) => `<img class="slide${i ? "" : " show"}" ${i ? "data-src" : "src"}="${esc(src)}" alt="">`).join("")}</div>`;
     if (l.images && l.images.length) return `<img src="${esc(l.images[0])}" alt="" loading="lazy">`;
     if (l.image) return `<img src="${esc(l.image)}" alt="" loading="lazy">`;
     return `<div class="link-nothumb">${esc((l.title || "•")[0])}</div>`;
@@ -224,20 +228,25 @@
   /* ---------- rotating photos inside a link card ---------- */
   document.querySelectorAll(".slides").forEach((box) => {
     const shots = [...box.children];
+    const fetchShot = (img) => { if (img && !img.getAttribute("src") && img.dataset.src) img.src = img.dataset.src; };
     let n = 0;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    addEventListener("load", () => fetchShot(shots[1]));
     setInterval(() => {
       if (document.hidden) return;
       const next = shots[(n + 1) % shots.length];
+      fetchShot(next);
       if (!next.complete || !next.naturalWidth) return;   // wait until the next photo has loaded
       shots[n].classList.remove("show");
       n = (n + 1) % shots.length;
       next.classList.add("show");
+      fetchShot(shots[(n + 1) % shots.length]);
     }, (+box.dataset.every || 3) * 1000);
   });
 
   /* ---------- footer ---------- */
-  $("foot").innerHTML = `${S.footer ? `<p>${esc(S.footer)}</p>` : ""}<p>© ${new Date().getFullYear()} ${esc(p.name || "")}</p>`;
+  $("foot").innerHTML = `${S.footer ? `<p>${esc(S.footer)}</p>` : ""}${S.disclosure ? `<p class="fine">${esc(S.disclosure)}</p>` : ""}<p>© ${new Date().getFullYear()} ${esc(p.name || "")} · <a href="privacy.html">Privacy</a></p>`;
+  const stat = $("static"); if (stat) stat.remove();
 
   /* ---------- motion: reveal on scroll, light follows your finger ---------- */
   const reveals = [...document.querySelectorAll(".reveal")];
