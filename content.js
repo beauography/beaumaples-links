@@ -50,6 +50,13 @@ window.SITE = {
     { icon: "email",     label: "Email",     url: "mailto:realbeaumaples@gmail.com" },
   ],
 
+  /* Anonymous usage counts go to your private Google Sheet ("beaumaples.com analytics").
+     Delete the address to switch counting off. Add ?notrack to the page address once on
+     your own phone and computer so your own visits aren't counted.                       */
+  analytics: {
+    url: "https://script.google.com/macros/s/AKfycbw-2LT-Tp6fMViZvyoaPJMlIRn0HgWIitedQxjdE8EmdLv57c6R09LpUF6F81f2eki-/exec",
+  },
+
   /* Seconds between automatic slides of the business cards (0 = never auto-slide). */
   carouselSeconds: 5,
 

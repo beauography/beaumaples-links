@@ -56,8 +56,10 @@ renewed by GitHub automatically. The `CNAME` file in this folder must stay.
 
 ## Privacy promises to keep true
 
-`privacy.html` says the page sets no cookies, runs no analytics and loads nothing from third parties.
-If you ever add analytics, an embedded video, a sign-up form or a tracking pixel, update that page
+`privacy.html` says the page sets no cookies, loads no third-party scripts, and keeps only anonymous
+usage counts (sent to a private Google Sheet through the address in `content.js` → `analytics`).
+If you ever add an embedded video, a sign-up form, an ad or tracking pixel, or start recording anything
+that identifies a person, update that page
 (and you may then need a cookie banner for visitors in the EU/UK and some US states).
 
 The footer disclosure in `content.js` is required while the page has affiliate links (FTC rule; the

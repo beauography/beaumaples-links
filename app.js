@@ -6,6 +6,58 @@
   const visible = (list) => (list || []).filter((x) => x && !x.hidden);
   const ext = (url) => (/^(mailto:|tel:)/.test(url) ? "" : ' target="_blank" rel="noopener"');
 
+  /* ---------- anonymous usage counting (what's described on privacy.html) ----------
+     No cookies, no names, no IP addresses. A random id that lasts for one page load ties a
+     visit's events together. Add ?notrack to the address once on your own devices to leave
+     your own visits out (?track turns it back on).                                         */
+  const log = (() => {
+    const url = S.analytics && S.analytics.url;
+    let off = !url || navigator.webdriver;
+    let params = new URLSearchParams();
+    try {
+      params = new URLSearchParams(location.search);
+      if (params.has("notrack")) localStorage.setItem("notrack", "1");
+      if (params.has("track")) localStorage.removeItem("notrack");
+      if (localStorage.getItem("notrack") === "1") off = true;
+    } catch (e) {}
+    const two = (n) => String(n).padStart(2, "0");
+    const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
+    let source = "direct";
+    try { if (document.referrer) source = new URL(document.referrer).hostname.replace(/^www\./, ""); } catch (e) {}
+    if (params.get("utm_source")) source = params.get("utm_source");
+    let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    const base = {
+      site: "beaumaples.com", visit: Math.random().toString(36).slice(2, 10),
+      device: innerWidth < 700 ? "phone" : innerWidth < 1100 ? "tablet" : "desktop",
+      source, tz, width: innerWidth, lang: navigator.language || "", page: location.pathname,
+    };
+    const started = Date.now();
+    let queue = [], deepest = 0;
+    const push = (e, name, detail, secs) => { if (!off) queue.push({ t: stamp(), e, name: name || "", detail: detail || "", secs: secs == null ? "" : secs }); };
+    const flush = () => {
+      if (off || !queue.length) return;
+      const body = JSON.stringify(Object.assign({}, base, { events: queue.splice(0, 40) }));
+      try {
+        const sent = navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: "text/plain;charset=utf-8" }));
+        if (!sent) fetch(url, { method: "POST", mode: "no-cors", keepalive: true, body });
+      } catch (e) {}
+    };
+    if (!off) {
+      addEventListener("scroll", () => {
+        const room = document.documentElement.scrollHeight - innerHeight;
+        deepest = Math.max(deepest, room > 0 ? Math.round((scrollY / room) * 100) : 100);
+      }, { passive: true });
+      const leaving = () => { push("leave", "", "scrolled " + Math.min(100, deepest) + "%", Math.round((Date.now() - started) / 1000)); flush(); };
+      document.addEventListener("visibilitychange", () => { if (document.hidden) leaving(); });
+      addEventListener("pagehide", flush);
+      setInterval(flush, 4000);
+      push("visit", source, base.device);
+    }
+    const fn = (e, name, detail, secs) => { push(e, name, detail, secs); if (queue.length >= 20) flush(); };
+    fn.flush = flush;
+    return fn;
+  })();
+
   const MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
   const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 2h3v6.5H20v3h-6.5V22h-3V11.5H4v-3h6.5z"/></svg>';
 
@@ -99,8 +151,12 @@
       track.style.transition = instant ? "none" : "";
       track.style.transform = `translate3d(${px}px,0,0)`;
     };
+    let byHand = false;
     const go = (i, instant) => {
+      const was = at;
       at = Math.max(0, Math.min(cards.length - 1, i));
+      if (!instant && byHand && was !== at) log("business_view", biz[at].name, "moved by visitor");
+      byHand = false;
       restX = rail.clientWidth / 2 - (cards[at].offsetLeft + cards[at].offsetWidth / 2);
       place(restX, instant);
       cards.forEach((c, k) => c.classList.toggle("on", k === at));
@@ -133,6 +189,7 @@
       if (dragging) {
         justDragged = true; setTimeout(() => (justDragged = false), 60);
         rail.classList.remove("dragging");
+        byHand = true;
         go(Math.abs(dx) > 45 ? at + (dx < 0 ? 1 : -1) : at);
       }
       down = null; dragging = false;
@@ -144,13 +201,13 @@
     rail.addEventListener("click", (e) => {
       const i = cards.indexOf(e.target.closest(".biz-card"));
       if (justDragged) { e.preventDefault(); return; }
-      if (i > -1 && i !== at) { e.preventDefault(); go(i); }
+      if (i > -1 && i !== at) { e.preventDefault(); byHand = true; go(i); }
     }, true);
     rail.addEventListener("focusin", (e) => {
       const i = cards.indexOf(e.target.closest(".biz-card"));
-      if (i > -1 && i !== at) go(i);
+      if (i > -1 && i !== at) { byHand = true; go(i); }
     });
-    dots.forEach((d, k) => d.addEventListener("click", () => go(k)));
+    dots.forEach((d, k) => d.addEventListener("click", () => { byHand = true; go(k); }));
 
     // trackpad / horizontal wheel: one card per gesture
     let acc = 0, locked = false;
@@ -160,6 +217,7 @@
       if (locked) return;
       acc += e.deltaX;
       if (Math.abs(acc) > 60) {
+        byHand = true;
         go(at + (acc > 0 ? 1 : -1));
         acc = 0; locked = true; setTimeout(() => (locked = false), 1100);
       }
@@ -299,20 +357,64 @@
     text.classList.remove("swap");
     void text.offsetWidth;
     text.classList.add("swap");
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) {
+      dlg.showModal();
+      verseOpenedAt = Date.now(); verseClosedBy = "escape key";
+      log("verse_open", verses[i].ref, verseHow);
+    } else {
+      log("verse_another", verses[i].ref);
+    }
+    verseHow = "tapped cross";
   };
+  let verseOpenedAt = 0, verseClosedBy = "escape key", verseHow = "tapped cross";
+  dlg.addEventListener("close", () => {
+    if (verseOpenedAt) log("verse_close", $("verseRef").textContent, verseClosedBy, Math.round((Date.now() - verseOpenedAt) / 100) / 10);
+    verseOpenedAt = 0;
+  });
   const seen = () => { try { return sessionStorage.getItem("verseSeen") === "1"; } catch (e) { return false; } };
   const markSeen = () => { try { sessionStorage.setItem("verseSeen", "1"); } catch (e) {} };
 
   if (V.enabled !== false && verses.length) {
     $("crossBtn").addEventListener("click", showVerse);
     $("verseNext").addEventListener("click", showVerse);
-    $("verseAmen").addEventListener("click", () => dlg.close());
-    $("verseClose").addEventListener("click", () => dlg.close());
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-    if (!seen()) setTimeout(() => { showVerse(); markSeen(); }, (V.delaySeconds == null ? 3 : V.delaySeconds) * 1000);
+    $("verseAmen").addEventListener("click", () => { verseClosedBy = "Amen"; dlg.close(); });
+    $("verseClose").addEventListener("click", () => { verseClosedBy = "X button"; dlg.close(); });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) { verseClosedBy = "tapped outside"; dlg.close(); } });
+    if (!seen()) setTimeout(() => { verseHow = "automatic"; showVerse(); markSeen(); }, (V.delaySeconds == null ? 3 : V.delaySeconds) * 1000);
   } else {
     $("crossBtn").style.visibility = "hidden";
+  }
+
+  /* ---------- what gets tapped, and which sections get seen ---------- */
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || !e.target.closest) return;
+    const link = e.target.closest(".link");
+    if (link) {
+      const shot = link.querySelector(".slide.show");
+      const title = link.querySelector(".link-title");
+      const tag = link.querySelector(".link-tag");
+      log("link_click", title ? title.textContent : "", (tag ? tag.textContent : "") + (shot ? " | photo " + shot.src.split("/").pop().split("?")[0] : ""));
+      return log.flush();
+    }
+    const card = e.target.closest("a.biz-card");
+    if (card) { log("business_click", card.querySelector(".biz-name").textContent); return log.flush(); }
+    const social = e.target.closest(".socials a");
+    if (social) { log("social_click", social.getAttribute("aria-label")); return log.flush(); }
+    if (e.target.closest("#shareBtn")) return log("share_click");
+    if (e.target.closest("#foot a")) { log("footer_click", "Privacy"); return log.flush(); }
+  });
+  if ("IntersectionObserver" in window) {
+    const seenSections = new IntersectionObserver((entries) => {
+      entries.filter((en) => en.isIntersecting).forEach((en) => { log("section_view", en.target.dataset.section); seenSections.unobserve(en.target); });
+    }, { threshold: 0.25 });
+    [["businesses", "My businesses"], ["links", "Links"], ["foot", "Bottom of page"]].forEach(([id, name]) => {
+      const el = $(id); if (el) { el.dataset.section = name; seenSections.observe(el); }
+    });
+    document.querySelectorAll(".link").forEach((el) => {
+      const t = el.querySelector(".link-title");
+      el.dataset.section = "Link: " + (t ? t.textContent : "");
+      seenSections.observe(el);
+    });
   }
 
   /* ---------- share ---------- */
