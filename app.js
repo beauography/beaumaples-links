@@ -58,6 +58,12 @@
     return fn;
   })();
 
+  /* ---------- "Pause motion" (footer button): stops everything that moves by itself ---------- */
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try { if (localStorage.getItem("still") === "1") root.classList.add("still"); } catch (e) {}
+  const still = () => reduced || root.classList.contains("still");
+
   const MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
   const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 2h3v6.5H20v3h-6.5V22h-3V11.5H4v-3h6.5z"/></svg>';
 
@@ -99,9 +105,10 @@
     const fit = () => { pill.style.width = word.offsetWidth + 30 + "px"; };
     fit();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    if (roles.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (roles.length > 1 && !reduced) {
       let at = 0;
       setInterval(() => {
+        if (still()) return;
         word.classList.add("out");
         setTimeout(() => {
           at = (at + 1) % roles.length;
@@ -159,8 +166,8 @@
       byHand = false;
       restX = rail.clientWidth / 2 - (cards[at].offsetLeft + cards[at].offsetWidth / 2);
       place(restX, instant);
-      cards.forEach((c, k) => c.classList.toggle("on", k === at));
-      dots.forEach((d, k) => d.classList.toggle("on", k === at));
+      cards.forEach((c, k) => { c.classList.toggle("on", k === at); c.inert = k !== at; });
+      dots.forEach((d, k) => { d.classList.toggle("on", k === at); d.setAttribute("aria-pressed", k === at ? "true" : "false"); });
     };
     go(0, true);
     addEventListener("resize", () => go(at, true));
@@ -199,14 +206,11 @@
 
     // tap a side card to bring it forward; only the card in focus opens its link
     rail.addEventListener("click", (e) => {
-      const i = cards.indexOf(e.target.closest(".biz-card"));
       if (justDragged) { e.preventDefault(); return; }
+      // side cards are inert, so a tap on one arrives here on the rail: find it by position
+      const i = cards.findIndex((c) => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
       if (i > -1 && i !== at) { e.preventDefault(); byHand = true; go(i); }
     }, true);
-    rail.addEventListener("focusin", (e) => {
-      const i = cards.indexOf(e.target.closest(".biz-card"));
-      if (i > -1 && i !== at) { byHand = true; go(i); }
-    });
     dots.forEach((d, k) => d.addEventListener("click", () => { byHand = true; go(k); }));
 
     // trackpad / horizontal wheel: one card per gesture
@@ -225,7 +229,7 @@
 
     // revolves on its own; pauses while you touch, hover or tab through it, then picks back up
     const every = (S.carouselSeconds == null ? 5 : S.carouselSeconds) * 1000;
-    if (every > 0 && cards.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (every > 0 && cards.length > 1 && !reduced) {
       let lastMove = Date.now(), lastUser = 0, hovering = false, inView = true;
       const touched = () => { lastUser = Date.now(); };
       ["pointerdown", "pointermove", "wheel", "click", "focusin"].forEach((t) => rail.addEventListener(t, (e) => {
@@ -240,7 +244,7 @@
       setInterval(() => {
         const now = Date.now();
         if (seenAt !== at) { seenAt = at; lastMove = now; }
-        if (document.hidden || !inView || hovering || down || rail.contains(document.activeElement)) return;
+        if (still() || document.hidden || !inView || hovering || down || rail.contains(document.activeElement)) return;
         if (now - lastUser < 7000 || now - lastMove < every) return;
         go((at + 1) % cards.length);
         seenAt = at; lastMove = now;
@@ -288,10 +292,10 @@
     const shots = [...box.children];
     const fetchShot = (img) => { if (img && !img.getAttribute("src") && img.dataset.src) img.src = img.dataset.src; };
     let n = 0;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduced) return;
     addEventListener("load", () => fetchShot(shots[1]));
     setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || still()) return;
       const next = shots[(n + 1) % shots.length];
       fetchShot(next);
       if (!next.complete || !next.naturalWidth) return;   // wait until the next photo has loaded
@@ -303,7 +307,18 @@
   });
 
   /* ---------- footer ---------- */
-  $("foot").innerHTML = `${S.footer ? `<p>${esc(S.footer)}</p>` : ""}${S.disclosure ? `<p class="fine">${esc(S.disclosure)}</p>` : ""}<p>© ${new Date().getFullYear()} ${esc(p.name || "")} · <a href="privacy.html">Privacy</a></p>`;
+  $("foot").innerHTML = `${S.footer ? `<p>${esc(S.footer)}</p>` : ""}${S.disclosure ? `<p class="fine">${esc(S.disclosure)}</p>` : ""}<p>© ${new Date().getFullYear()} ${esc(p.name || "")} · <a href="privacy.html">Privacy</a>${reduced ? "" : ` · <button type="button" id="motionBtn" aria-pressed="false">Pause motion</button>`}</p>`;
+  const motionBtn = $("motionBtn");
+  if (motionBtn) {
+    const paint = () => { const on = root.classList.contains("still"); motionBtn.textContent = on ? "Play motion" : "Pause motion"; motionBtn.setAttribute("aria-pressed", on ? "true" : "false"); };
+    paint();
+    motionBtn.addEventListener("click", () => {
+      const on = root.classList.toggle("still");
+      try { on ? localStorage.setItem("still", "1") : localStorage.removeItem("still"); } catch (e) {}
+      paint();
+      log("motion_" + (on ? "paused" : "resumed"));
+    });
+  }
   const stat = $("static"); if (stat) stat.remove();
 
   /* ---------- motion: reveal on scroll, light follows your finger ---------- */
